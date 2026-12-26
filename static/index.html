@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicator reporting portal</title>
+<style>
+  :root { --ink:#1f2933; --muted:#687684; --line:#e3e9e8; --bg:#f4f7f6; --accent:#176b67; --soft:#e7f3f1; --warn:#b54708; --bad:#b42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); font-size:14px; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:14px 24px; }
+  h1 { font-size:19px; margin:0 0 10px; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; }
+  nav button { border:1px solid var(--line); background:#fff; border-radius:8px; padding:7px 12px; cursor:pointer; font:inherit; }
+  nav button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  main { max-width:1100px; margin:18px auto; padding:0 16px; }
+  section { display:none; } section.on { display:block; }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:15px; margin:0 0 12px; }
+  label { font-size:12px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
+  input, select, textarea { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:7px; background:#fff; color:var(--ink); }
+  input.num { width:72px; text-align:right; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; margin-bottom:12px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { padding:7px 6px; border-top:1px solid var(--line); text-align:left; vertical-align:middle; }
+  th { color:var(--muted); font-weight:600; border-top:0; font-size:12px; }
+  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
+  button.act { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; font:inherit; }
+  button.alt { background:#fff; color:var(--accent); border:1px solid var(--accent); border-radius:8px; padding:7px 13px; cursor:pointer; font:inherit; }
+  .msg { padding:9px 12px; border-radius:8px; margin-top:10px; display:none; }
+  .msg.ok { display:block; background:var(--soft); color:var(--accent); }
+  .msg.err { display:block; background:#fef3f2; color:var(--bad); }
+  .pill { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; background:#edf2f1; }
+  .pill.approved { background:var(--soft); color:var(--accent); } .pill.submitted { background:#fff6ed; color:var(--warn); }
+  .muted { color:var(--muted); font-size:12px; }
+  .note { background:var(--soft); color:var(--accent); border-radius:8px; padding:9px 12px; font-size:12px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Indicator reporting portal <span class="muted">(synthetic demo)</span></h1>
+  <nav id="tabs">
+    <button data-tab="enter" class="on">Weekly report</button>
+    <button data-tab="review">Review</button>
+    <button data-tab="summary">Summaries</button>
+    <button data-tab="endcycle">End of cycle</button>
+    <button data-tab="audit">Audit log</button>
+  </nav>
+</header>
+<main>
+  <section id="enter" class="on">
+    <div class="panel">
+      <h2>Enter a weekly report</h2>
+      <div class="row">
+        <label>Site <select id="e-site"></select></label>
+        <label>Project week <input id="e-week" type="number" min="1" value="9" class="num"></label>
+        <label>Week starts <input id="e-start" disabled></label>
+        <label>Your name <input id="e-by" placeholder="Name"></label>
+      </div>
+      <table><thead><tr><th>Indicator</th><th class="n">Women</th><th class="n">Girls</th><th class="n">Men</th><th class="n">Boys</th><th class="n">Count</th><th class="n">Reported so far</th><th class="n">Target</th></tr></thead>
+      <tbody id="e-body"></tbody></table>
+      <div class="row" style="margin-top:12px">
+        <label style="flex:1">Note <input id="e-note" placeholder="Optional"></label>
+        <button class="alt" id="e-draft" type="button">Save draft</button>
+        <button class="act" id="e-submit" type="button">Submit for review</button>
+      </div>
+      <div class="msg" id="e-msg"></div>
+    </div>
+  </section>
+
+  <section id="review">
+    <div class="panel">
+      <h2>Reports</h2>
+      <div class="row"><label>Reviewer name <input id="r-by" placeholder="Name"></label></div>
+      <table><thead><tr><th>Site</th><th>Week</th><th>Starts</th><th>Status</th><th>Submitted by</th><th>Approved by</th><th>Note</th><th></th></tr></thead>
+      <tbody id="r-body"></tbody></table>
+      <div class="msg" id="r-msg"></div>
+    </div>
+  </section>
+
+  <section id="summary">
+    <div class="panel">
+      <h2>Approved figures</h2>
+      <div class="note">Only approved reports are counted. Weekly figures are contacts and can include the same person more than once; use the end-of-cycle figures for unique people reached.</div>
+      <div class="row">
+        <label>Period <select id="s-period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="quarterly">Quarterly</option></select></label>
+        <label>Site <select id="s-site"><option value="">All sites</option></select></label>
+      </div>
+      <table><thead><tr><th>Period</th><th>Site</th><th>Indicator</th><th class="n">Women</th><th class="n">Girls</th><th class="n">Men</th><th class="n">Boys</th><th class="n">Total</th></tr></thead>
+      <tbody id="s-body"></tbody></table>
+    </div>
+  </section>
+
+  <section id="endcycle">
+    <div class="panel">
+      <h2>End-of-cycle unique people reached</h2>
+      <div class="note">Enter each person once per sector, from the case or attendance records, at the end of the cycle. Figures above the end-of-cycle target are refused.</div>
+      <div class="row">
+        <label>Site <select id="c-site"></select></label>
+        <label>Sector <select id="c-sector"></select></label>
+        <label>Your name <input id="c-by" placeholder="Name"></label>
+      </div>
+      <div class="row" id="c-fields"></div>
+      <button class="act" id="c-save" type="button">Save end-of-cycle figures</button>
+      <div class="msg" id="c-msg"></div>
+      <table style="margin-top:14px"><thead><tr><th>Site</th><th>Sector</th><th class="n">Women</th><th class="n">Girls</th><th class="n">Men</th><th class="n">Boys</th><th class="n">Total</th><th>Entered by</th></tr></thead>
+      <tbody id="c-body"></tbody></table>
+    </div>
+  </section>
+
+  <section id="audit">
+    <div class="panel"><h2>Audit log</h2>
+      <table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Report</th><th>Detail</th></tr></thead><tbody id="a-body"></tbody></table>
+    </div>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const LABELS = { w: "Women", g: "Girls", m: "Men", b: "Boys", total: "Total" };
+let CFG = null;
+
+function td(tr, text, cls) { const c = document.createElement("td"); c.textContent = text ?? ""; if (cls) c.className = cls; tr.appendChild(c); return c; }
+function msg(id, text, ok) { const m = $(id); m.textContent = text; m.className = "msg " + (ok ? "ok" : "err"); }
+async function api(path, opts) {
+  const r = await fetch(path, opts ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(opts) } : undefined);
+  const d = await r.json(); if (!r.ok) throw Object.assign(new Error(d.error || r.status), { data: d }); return d;
+}
+function fillSites(sel, withAll) { sel.replaceChildren(); if (withAll) sel.appendChild(new Option("All sites", "")); Object.entries(CFG.sites).forEach(([k, v]) => sel.appendChild(new Option(v, k))); }
+function code(id) { const i = CFG.indicators.find(x => x.id === id); return i ? i.code + " " + i.label : id; }
+
+document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#tabs button, section").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.tab).classList.add("on");
+  ({ review: loadReview, summary: loadSummary, endcycle: loadEndCycle, audit: loadAudit })[b.dataset.tab]?.();
+}));
+
+function weekStart() {
+  const w = parseInt($("e-week").value, 10), d = new Date(CFG.project_start + "T00:00:00Z");
+  if (w > 0) { d.setUTCDate(d.getUTCDate() + 7 * (w - 1)); $("e-start").value = d.toISOString().slice(0, 10); } else $("e-start").value = "";
+}
+async function loadEntry() {
+  weekStart();
+  const t = await api("/api/targets/" + $("e-site").value), body = $("e-body"); body.replaceChildren();
+  CFG.indicators.forEach(ind => {
+    const row = t.indicators.find(x => x.indicator === ind.id); const tr = document.createElement("tr"); tr.dataset.id = ind.id;
+    td(tr, ind.code + " " + ind.label);
+    ["w", "g", "m", "b", "total"].forEach(k => {
+      const c = td(tr, "", "n"); const show = ind.type === "wgmb" ? k !== "total" : k === "total";
+      if (show && row && (k === "total" || row.target[k] > 0)) { const i = document.createElement("input"); i.className = "num"; i.inputMode = "numeric"; i.dataset.k = k; c.appendChild(i); }
+    });
+    td(tr, row ? row.reported_total : "", "n"); td(tr, row ? row.target_total : "-", "n");
+    body.appendChild(tr);
+  });
+}
+async function saveWeekly(action) {
+  const values = {};
+  document.querySelectorAll("#e-body tr").forEach(tr => {
+    const v = {}; tr.querySelectorAll("input").forEach(i => { if (i.value !== "") v[i.dataset.k] = i.value.trim(); });
+    if (Object.keys(v).length) values[tr.dataset.id] = v;
+  });
+  try {
+    const d = await api("/api/weekly", { site: $("e-site").value, week: $("e-week").value, submitted_by: $("e-by").value, note: $("e-note").value, action, values });
+    msg("e-msg", `Saved as ${d.status}.` + (d.warnings.length ? " Warnings: " + d.warnings.join("; ") : ""), true); loadEntry();
+  } catch (e) { msg("e-msg", e.message + (e.data?.problems ? ": " + e.data.problems.join("; ") : ""), false); }
+}
+
+async function loadReview() {
+  const rows = await api("/api/submissions"), body = $("r-body"); body.replaceChildren();
+  rows.forEach(s => {
+    const tr = document.createElement("tr");
+    td(tr, CFG.sites[s.site]); td(tr, s.week); td(tr, s.week_start);
+    const st = td(tr, ""); const p = document.createElement("span"); p.className = "pill " + s.status; p.textContent = s.status; st.appendChild(p);
+    td(tr, s.submitted_by); td(tr, s.approved_by); td(tr, s.note);
+    const c = td(tr, "");
+    if (s.status === "submitted") {
+      const ok = document.createElement("button"); ok.className = "act"; ok.textContent = "Approve"; ok.onclick = () => decide(s.id, "approve");
+      const back = document.createElement("button"); back.className = "alt"; back.textContent = "Return"; back.style.marginLeft = "6px"; back.onclick = () => decide(s.id, "return");
+      c.append(ok, back);
+    } else if (s.status === "approved") {
+      const a = document.createElement("a"); a.href = `/api/export/${s.id}.xml`; a.textContent = "XML"; c.appendChild(a);
+    }
+    body.appendChild(tr);
+  });
+}
+async function decide(id, decision) {
+  let comment = "";
+  if (decision === "return") { comment = prompt("Why is the report being returned?") || ""; if (!comment) return; }
+  try { await api("/api/review/" + id, { reviewer: $("r-by").value, decision, comment }); msg("r-msg", decision === "approve" ? "Approved." : "Returned to draft.", true); loadReview(); }
+  catch (e) { msg("r-msg", e.message, false); }
+}
+
+async function loadSummary() {
+  const rows = await api(`/api/summary/${$("s-period").value}?site=${$("s-site").value}`), body = $("s-body"); body.replaceChildren();
+  if (!rows.length) { const tr = document.createElement("tr"); td(tr, "No approved reports yet"); body.appendChild(tr); }
+  rows.forEach(r => { const tr = document.createElement("tr"); td(tr, r.period); td(tr, CFG.sites[r.site]); td(tr, code(r.indicator));
+    ["w", "g", "m", "b"].forEach(k => td(tr, r[k] || "", "n")); td(tr, r.total, "n"); body.appendChild(tr); });
+}
+
+async function endCycleFields() {
+  const t = await api("/api/targets/" + $("c-site").value), target = t.end_cycle[$("c-sector").value] || {}, box = $("c-fields"); box.replaceChildren();
+  Object.entries(target).forEach(([k, v]) => { const l = document.createElement("label"); l.textContent = `${LABELS[k]} (target ${v})`;
+    const i = document.createElement("input"); i.className = "num"; i.dataset.k = k; l.appendChild(i); box.appendChild(l); });
+}
+async function loadEndCycle() {
+  await endCycleFields();
+  const rows = await api("/api/end-cycle"), body = $("c-body"); body.replaceChildren();
+  rows.forEach(r => { const tr = document.createElement("tr"); td(tr, CFG.sites[r.site]); td(tr, CFG.sectors[r.sector]);
+    ["w", "g", "m", "b"].forEach(k => td(tr, r[k] || "", "n")); td(tr, r.total, "n"); td(tr, r.entered_by); body.appendChild(tr); });
+}
+async function saveEndCycle() {
+  const body = { site: $("c-site").value, sector: $("c-sector").value, entered_by: $("c-by").value };
+  document.querySelectorAll("#c-fields input").forEach(i => body[i.dataset.k] = i.value.trim());
+  try { const d = await api("/api/end-cycle", body); msg("c-msg", `Saved: ${d.total} people.`, true); loadEndCycle(); } catch (e) { msg("c-msg", e.message, false); }
+}
+
+async function loadAudit() {
+  const rows = await api("/api/audit"), body = $("a-body"); body.replaceChildren();
+  rows.forEach(r => { const tr = document.createElement("tr"); td(tr, r.at.replace("T", " ")); td(tr, r.actor); td(tr, r.action); td(tr, r.submission_id); td(tr, r.detail); body.appendChild(tr); });
+}
+
+(async () => {
+  CFG = await api("/api/config");
+  [$("e-site"), $("c-site")].forEach(s => fillSites(s, false)); fillSites($("s-site"), true);
+  Object.entries(CFG.sectors).forEach(([k, v]) => $("c-sector").appendChild(new Option(v, k)));
+  $("e-site").onchange = loadEntry; $("e-week").oninput = weekStart;
+  $("e-draft").onclick = () => saveWeekly("draft"); $("e-submit").onclick = () => saveWeekly("submit");
+  $("s-period").onchange = loadSummary; $("s-site").onchange = loadSummary;
+  $("c-site").onchange = endCycleFields; $("c-sector").onchange = endCycleFields; $("c-save").onclick = saveEndCycle;
+  loadEntry();
+})();
+</script>
+</body>
+</html>
