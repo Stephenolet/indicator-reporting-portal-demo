@@ -1,0 +1,21 @@
+{
+  "upload_type": "software",
+  "title": "Indicator Reporting Portal, Synthetic Demo",
+  "creators": [
+    {
+      "name": "Olet, Stephen Charles",
+      "affiliation": "International Rescue Committee, Uganda",
+      "orcid": "0009-0003-1703-4522"
+    }
+  ],
+  "description": "Flask and SQLite portal for weekly indicator reporting with draft, submission and independent approval, a limit on reporting past target, an audit log, monthly and quarterly summaries of approved figures, and end-of-cycle unique reach capped by targets. Indicators, targets and reports are fictional.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "keywords": [
+    "indicator reporting",
+    "monitoring and evaluation",
+    "Flask",
+    "SQLite",
+    "synthetic data"
+  ]
+}
