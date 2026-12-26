@@ -1,0 +1,9 @@
+[
+  {"id": "cp1", "code": "CP-1", "label": "Children receiving case management", "sector": "cp", "type": "wgmb"},
+  {"id": "cp2", "code": "CP-2", "label": "Caregivers reached with parenting sessions", "sector": "cp", "type": "wgmb"},
+  {"id": "pr1", "code": "PR-1", "label": "People reached with protection information", "sector": "pr", "type": "wgmb"},
+  {"id": "pr2", "code": "PR-2", "label": "Referrals made to specialised services", "sector": "pr", "type": "count"},
+  {"id": "gb1", "code": "GB-1", "label": "Survivors receiving psychosocial support", "sector": "gb", "type": "wgmb"},
+  {"id": "gb2", "code": "GB-2", "label": "Community members reached with prevention sessions", "sector": "gb", "type": "wgmb"},
+  {"id": "sh1", "code": "SH-1", "label": "Households receiving shelter repair kits", "sector": "sh", "type": "count"}
+]
